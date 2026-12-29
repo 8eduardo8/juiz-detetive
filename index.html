@@ -27,7 +27,8 @@ button.go{background:var(--sun);font-size:18px;min-height:56px}
 button.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 button:disabled{background:#dcc6ca;color:#6b5258;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
-.acts{display:grid;gap:10px;margin-top:auto}
+.acts{display:grid;gap:18px;margin-top:auto}.acts button{min-height:68px;font-size:19px;border-radius:14px}
+.big button{min-height:84px;font-size:23px}.big .ghost{min-height:68px;font-size:19px;margin-top:14px}
 .msg{background:var(--sun);color:var(--ink);border-radius:10px;padding:12px 14px;font-weight:500}
 .env{width:min(78%,300px);margin:6px auto;display:block}
 .pl{display:grid;grid-template-columns:28px 1fr 44px 44px 44px;gap:6px;align-items:center}
@@ -55,7 +56,7 @@ ol,ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .card{background:#fff;color:var(--ink);border-radius:18px;width:min(250px,76%);margin:auto;padding:16px;gap:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;border:8px solid var(--sun)}
 .card .pic{width:100%;height:auto;aspect-ratio:1;border-radius:10px}
 .card strong{font:700 30px/1 "Passion One",Impact,sans-serif;overflow-wrap:anywhere}
-.bar{position:sticky;bottom:0;z-index:2;background:var(--red);padding:12px 0;display:flex;flex-direction:row-reverse}
+.bar{position:sticky;bottom:0;z-index:2;background:var(--red);padding:12px 0;display:flex;flex-direction:row-reverse;gap:18px}
 .bar button{flex:1}.bar .go{flex:2}
 .secret .bar{background:#140a0e}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -193,7 +194,7 @@ confirm:()=>`<h1>Confira com as cartas na mão</h1><p>Compare uma por uma. Um er
 bad:()=>`<h1>As cartas não fecham</h1><p>Alguém marcou uma carta errada, repetida ou esqueceu alguma. Para manter o segredo, o app não diz qual. Todos precisam conferir de novo; as marcações foram mantidas.</p><section class="panel"><h2>Cartas marcadas</h2><ul>${S.players.map((_,i)=>`<li>${P(i)}: ${S.hands[i].length}</li>`).join('')}</ul><p>O total precisa ser ${TOTAL}. Agora são ${S.hands.flat().length}.</p></section>${acts(btn('recheck','Conferir de novo','go'))}`,
 fixed:()=>`<h1>Cadastro corrigido</h1>${S.diff.length?`<p>Estas respostas anteriores mudaram. Corrijam as anotações:</p><section class="panel"><ul class="log">${S.diff.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></section>`:'<p>Nenhuma resposta anterior mudou.</p>'}${acts(btn('home','Continuar a partida','go'))}`,
 turn:()=>`${seats()}<h1>Vez de ${P(S.turn)}</h1><p>${S.guessed?'Palpite feito. Você pode acusar agora ou encerrar a vez.':'Jogue o dado e mova o peão. Se entrou em um local, dê seu palpite.'}</p>
-<div class="acts" style="margin:0">${S.guessed?btn('end','Encerrar a vez','go'):btn('guess','Dar palpite','go')+btn('end','Passar sem palpite')}${btn('accuse','Fazer acusação final','ghost')}${S.prev?btn('undo',`Voltar para a vez de ${P(S.prev.turn)}`,'ghost'):''}</div>
+<div class="acts big" style="margin:0">${S.guessed?btn('end','Encerrar a vez','go'):btn('guess','Dar palpite','go')+btn('end','Passar sem palpite')}${btn('accuse','Fazer acusação final','ghost')}${S.prev?btn('undo',`Voltar para a vez de ${P(S.prev.turn)}`,'ghost'):''}</div>
 ${log()}<section class="panel"><details data-d="openOpts" ${S.openOpts?'open':''}><summary>Regras e opções da partida</summary>${rules(true)}<div class="acts" style="margin-top:16px">${btn('redo',sure==='redo'?'Toque de novo para refazer':'Refazer o cadastro das cartas','ghost')}${btn('new',sure==='new'?'Toque de novo para apagar esta partida':'Começar nova partida','ghost')}</div></details></section>`,
 guess:()=>`<h1>Palpite de ${P(S.turn)}</h1><p>Fale em voz alta e marque um de cada.</p>${groups(id=>S.pick[id[0]]===id,'pick')}<div class="bar acts">${btn('ask','Perguntar à mesa','go',picked().length<3?'disabled':'')}${btn('home','Voltar')}</div>`,
 answer:()=>{const r=answer(S.turn,picked(),everyone()),y=has(r),n=S.players.length,rows=[];
@@ -206,7 +207,10 @@ envelope:()=>`<h1>${P(S.turn)}, abra o envelope</h1>${envelope}<p>Olhe em segred
 wrong:()=>`<h1>${P(S.turn)} errou</h1><p>A acusação foi ${trio(picked())}. A solução continua em segredo.</p><p>${S.cfg.miss==='out'?P(S.turn)+' está fora da disputa, mas continua respondendo aos palpites.':P(S.turn)+' perde a vez, mas continua na disputa.'}</p>${acts(btn('end','Continuar a partida','go'))}`,
 over:()=>`<h1>${S.winner===null?'Ninguém acertou':P(S.winner)+' resolveu o caso!'}</h1>${envelope}<section class="panel"><h2>No envelope estavam</h2><ul>${solution().map(id=>`<li>${CATS.find(c=>c[0]===id[0])[1]}: <b>${nm(id)}</b></li>`).join('')}</ul></section>${log()}${acts(btn('again','Nova partida, mesmos jogadores','go'))}`
 };
+// Logo após trocar de tela, ignora toques por um instante (evita toque duplo no botão seguinte).
+const GUARD=400;let shown='',since=0;
 function draw(top=true){
+  const now=S.view+S.turn+(S.gate?.p??'');if(now!==shown){shown=now;since=performance.now()}
   document.body.className=SECRET.includes(S.view)?'secret':'';
   const y=scrollY;app.innerHTML=(msg?`<p class="msg" role="alert">${esc(msg)}</p>`:'')+V[S.view]();
   scrollTo(0,top?0:y);save();
@@ -263,7 +267,7 @@ judge(){
   if(S.cfg.judge==='env'){S.view='envelope';return}
   const sol=solution();picked().every(c=>sol.includes(c))?win():miss()}
 };
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||performance.now()-since<GUARD)return;
   msg='';const r=A[b.dataset.a](b.dataset.v);if(r!==2)sure='';
   if(r===2){for(const k in SURE)if(k!==sure&&app.querySelector(`[data-a="${k}"]`)?.textContent===SURE[k]){draw(false);return}b.textContent=SURE[sure];return}
   draw(!r&&!['add','del','up','down'].includes(b.dataset.a)||!!msg);
