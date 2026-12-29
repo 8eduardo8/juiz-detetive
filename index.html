@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juiz Detetive</title>
+<meta name="description" content="O árbitro dos jogos de detetive: responde aos palpites sem revelar as cartas de ninguém.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#a3122a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{--red:#a3122a;--deep:#7c0a1d;--ink:#1d0d12;--paper:#fff;--soft:#f6e9eb;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:#fff;color-scheme:light;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body.secret{background:#140a0e}
+main{max-width:620px;min-height:100%;margin:auto;padding:22px 16px 40px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:"Passion One",Impact,sans-serif;line-height:1.02;margin:0;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(38px,10vw,52px)}h2{font-size:25px;font-weight:400}
+p{margin:0}
+.panel{background:var(--paper);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px}
+button,input{font:inherit}
+button{min-height:48px;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:#fff;color:var(--ink)}
+button.go{background:var(--sun);font-size:18px;min-height:56px}
+button.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button:disabled{background:#dcc6ca;color:#6b5258;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.acts{display:grid;gap:10px;margin-top:auto}
+.msg{background:var(--sun);color:var(--ink);border-radius:10px;padding:12px 14px;font-weight:500}
+.env{width:min(78%,300px);margin:6px auto;display:block}
+.pl{display:grid;grid-template-columns:28px 1fr 44px 44px 44px;gap:6px;align-items:center}
+.pl b{font:400 25px "Passion One",Impact,sans-serif;text-align:center}
+.pl button{min-height:44px;padding:0;background:var(--soft);font-size:19px}
+input{width:100%;min-height:44px;border:2px solid #cbb3b8;border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink);font-size:16px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.chip{background:var(--soft);font-weight:500;text-align:left;display:flex;align-items:center;gap:8px;padding:8px 10px;line-height:1.2;overflow-wrap:anywhere}
+.pic{flex:none;display:block;width:44px;height:44px;border-radius:8px;object-fit:cover}
+.edit{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center}.edit label{cursor:pointer;position:relative}.edit label input{position:absolute;inset:0;opacity:0;padding:0;min-height:0;height:44px;cursor:pointer}
+.edit label:focus-within{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}.edit button{min-height:44px;padding:0 12px;background:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:inset 0 0 0 3px var(--sun)}
+.opt{display:grid;gap:8px;padding-top:12px;border-top:1px solid #e5d3d6}.opt h3{margin:0;font-size:16px}.opt p{font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .chip{justify-content:center;text-align:center}
+.seat{display:flex;flex-wrap:wrap;gap:6px}
+.seat span{padding:5px 12px;border-radius:99px;background:var(--deep)}
+.seat .on{background:var(--sun);color:var(--ink);font-weight:700}.seat .out{text-decoration:line-through;opacity:.75}
+ol,ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ans li{display:flex;justify-content:space-between;gap:12px;font-size:19px;padding:10px 0;border-bottom:1px solid #e5d3d6;animation:in .35s both}
+.ans li b{white-space:nowrap}.ans .yes{background:var(--sun);border:0;border-radius:10px;padding:14px;font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.log li{border-top:1px solid #e5d3d6;padding-top:8px}
+.card{background:#fff;color:var(--ink);border-radius:18px;width:min(250px,76%);margin:auto;padding:16px;gap:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;border:8px solid var(--sun)}
+.card .pic{width:100%;height:auto;aspect-ratio:1;border-radius:10px}
+.card strong{font:700 30px/1 "Passion One",Impact,sans-serif;overflow-wrap:anywhere}
+.bar{position:sticky;bottom:0;z-index:2;background:var(--red);padding:12px 0;display:flex;flex-direction:row-reverse}
+.bar button{flex:1}.bar .go{flex:2}
+.secret .bar{background:#140a0e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+{
+const KEY='juiz-detetive-1';
+const CATS=[['s','Suspeito','Suspeitos'],['a','Arma','Armas'],['l','Local','Locais']];
+const COLORS=['#f2c200','#7a4a24','#ee7fb0','#161616','#2c8a4b','#2464c4','#d3202f','#ffffff'];
+const NAMES={
+ s:['Amarelo','Marrom','Rosa','Preto','Verde','Azul','Vermelho','Branco'],
+ a:['Espingarda','Faca','Pá','Pé de cabra','Tesoura','Veneno','Arma química','Soco inglês'],
+ l:['Prefeitura','Restaurante','Hospital','Cemitério','Praça central','Mansão','Boate','Floricultura','Hotel','Banco','Estação de trem']};
+const TOTAL=24;
+// Regras configuráveis: chave, título, [valor, rótulo, explicação], condição para aparecer.
+const RULES=[
+ ['card','Quando alguém tem a carta',[['show','Mostrar uma carta','A pessoa escolhe em segredo uma carta e só quem palpitou vê.'],['say','Só dizer que tem','O app diz quem tem e quem não tem. Nenhuma carta é mostrada.']]],
+ ['stop','Quem responde ao palpite',[['first','Até o primeiro que tiver','A pergunta segue pela esquerda e para em quem tiver.'],['all','Todos da mesa','O app diz, de cada jogador, se tem ou não tem.']],c=>c.card==='say'],
+ ['judge','Quem confere a acusação',[['app','O app','O app diz se acertou, sem revelar a solução em caso de erro.'],['env','Abrir o envelope','Quem acusou olha o envelope em segredo e informa o resultado.']]],
+ ['miss','Quem errar a acusação',[['out','Sai da disputa','Continua só respondendo aos palpites.'],['turn','Só perde a vez','Pode acusar de novo nas próximas rodadas.']]],
+ ['start','Quem começa',[['one','O primeiro da lista','A ordem segue a lista de jogadores.'],['rand','Sortear','O app sorteia quem começa e depois segue a ordem da mesa.']]],
+ ['log','Lista de palpites',[['on','Mostrar','Os palpites e respostas anteriores ficam visíveis a todos.'],['off','Esconder','Vale só o que cada um anotou.']]]];
+const CFG={card:'show',stop:'first',judge:'app',miss:'out',start:'one',log:'on'};
+const fresh=()=>({view:'setup',players:['','',''],names:structuredClone(NAMES),hands:[],out:[],turn:0,guessed:false,pick:{},log:[],mid:false,cfg:{...CFG}});
+let S=fresh(),msg='',sure='';
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=id=>esc(S.names[id[0]][+id.slice(1)]);
+const P=i=>esc(S.players[i]);
+const ids=c=>S.names[c].map((_,i)=>c+i);
+const all=()=>CATS.flatMap(c=>ids(c[0]));
+const limits=()=>{const n=S.players.length,b=Math.floor(TOTAL/n);return[b,TOTAL%n?b+1:b]};
+const qty=()=>{const[a,b]=limits();return a===b?`${a} cartas`:`${a} ou ${b} cartas`};
+const SECRET=['hand','confirm','choose','reveal'];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+// Regra central: percorre a mesa a partir do próximo jogador e para no primeiro que tiver carta.
+function answer(by,cards,every=false){
+  const no=[],more=[],n=S.players.length;let yes=null;
+  for(let k=1;k<n;k++){const p=(by+k)%n;
+    if(!cards.some(c=>S.hands[p].includes(c)))no.push(p);
+    else if(yes===null){yes=p;if(!every)break}
+    else more.push(p)}
+  return{no,yes,more};
+}
+const everyone=()=>S.cfg.card==='say'&&S.cfg.stop==='all';
+const has=g=>g.yes===null?[]:[g.yes,...(g.more||[])];
+const who=l=>l.map(i=>S.players[i]).join(', ');
+const rules=game=>RULES.filter(q=>(!q[3]||q[3](S.cfg))&&!(game&&q[0]==='start')).map(([k,t,o])=>`<div class="opt"><h3>${t}</h3><div class="two">${o.map(x=>`<button class="chip" data-a="cfg" data-v="${k}.${x[0]}" aria-pressed="${S.cfg[k]===x[0]}">${x[1]}</button>`).join('')}</div><p>${o.find(x=>x[0]===S.cfg[k])[2]}</p></div>`).join('');
+const solution=()=>{const used=new Set(S.hands.flat());return all().filter(c=>!used.has(c))};
+function valid(){
+  const f=S.hands.flat(),sol=solution();
+  return f.length===TOTAL&&new Set(f).size===TOTAL&&CATS.every(c=>sol.filter(x=>x[0]===c[0]).length===1);
+}
+const picked=()=>CATS.map(c=>S.pick[c[0]]).filter(Boolean);
+function gate(p,next){S.gate={p,next};S.view='gate'}
+function next(){const n=S.players.length;let t=S.turn;do t=(t+1)%n;while(S.out[t]);S.turn=t;S.guessed=false;S.pick={};S.view='turn'}
+
+// Ícones próprios, desenhados para este app. Uma imagem do usuário substitui o ícone.
+const K='#1d0d12',W='#fff',Y='#ffd23f',RD='#d3202f',G='#2c8a4b',B='#2464c4';
+const line=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const dot=(x,y,q,c)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`;
+const ICON={
+a:[
+ `<g transform="rotate(-32 24 24)">${fill('M2 20h28v4H2zM6 25h18v3H6z',K)}${fill('M28 19h8l10 7v8l-15-7z','#8a2f1c')}${line('M27 28q1 4 5 3',K,2)}</g>`,
+ `<g transform="rotate(-38 24 24)">${fill('M2 29q4-10 12-10h15v10z',W)}${fill('M29 18h14q3 0 3 3v5q0 3-3 3H29z',K)}${dot(35,23.5,1.5,Y)+dot(41,23.5,1.5,Y)}</g>`,
+ line('M24 8v20',"#8a2f1c",5)+line('M18 6h12',K,5)+fill('M13 25h22v8q0 8-11 13-11-5-11-13z',K)+line('M24 31v8','#6d5a60',2),
+ line('M15 43V17q0-10 9-10t9 9v4',K,6)+line('M11 43h8',RD,5),
+ line('M18 32L33 5M30 32L15 5',K,4)+`<g fill="none" stroke="${RD}" stroke-width="4"><circle cx="13" cy="37" r="6"/><circle cx="35" cy="37" r="6"/></g>`+dot(24,21,2,W),
+ fill('M18 9h12v6l7 7v19q0 4-4 4H15q-4 0-4-4V22l7-7z',G)+fill('M17 3h14v7H17z',K)+fill('M11 26h26v13H11z',W)+line('M20 29l8 7M28 29l-8 7',RD,3),
+ fill('M18 6h12v12l12 20q3 7-4 7H10q-7 0-4-7l12-20z',W)+fill('M14 28h20l6 10q2 5-2 5H10q-4 0-2-5z',B)+line('M16 5h16',K)+dot(19,36,3,W)+dot(28,33,2,W)+dot(27,39,1.5,W),
+ `<g fill="none" stroke="${K}" stroke-width="4"><circle cx="9" cy="19" r="5"/><circle cx="19" cy="15" r="5"/><circle cx="29" cy="15" r="5"/><circle cx="39" cy="19" r="5"/></g>`+line('M9 30q15 11 30 0',K,7)],
+l:[
+ fill('M5 19L24 8l19 11zM8 38h32v5H8zM11 21h5v15h-5zM21.5 21h5v15h-5zM32 21h5v15h-5z',W)+line('M24 8V2h7',Y,2.5),
+ line('M12 6v9q0 5 4 5t4-5V6M16 6v37',W,3)+fill('M30 5q8 4 8 21h-6v17h-4V5z',Y),
+ fill('M8 12h32v32H8z',W)+fill('M21 17h6v6h6v6h-6v6h-6v-6h-6v-6h6z',RD)+fill('M20 38h8v6h-8z',K)+line('M8 9h32',Y,3),
+ fill('M12 41V20a12 12 0 0 1 24 0v21z',W)+line('M24 16v14M19 21h10',K,3)+line('M6 42h36',G,4),
+ dot(24,17,12,G)+dot(16,22,7,G)+dot(32,22,7,G)+line('M24 22v20','#c98a5a',4)+line('M7 42h34M31 35h10M33 35v6M39 35v6',W,2.5),
+ fill('M11 8h5v10h-5zM32 8h5v10h-5z',Y)+fill('M3 22L14 11h20l11 11zM7 24h34v19H7z',W)+fill('M20 31h8v12h-8z',RD)+fill('M11 28h5v6h-5zM32 28h5v6h-5z',K),
+ line('M24 2v8',W,2)+dot(24,26,16,W)+line('M24 10v32M8 26h32M11 17h26M11 35h26M24 10q-14 16 0 32M24 10q14 16 0 32',"#b04a9a",2)+line('M41 5v8M37 9h8',Y,2.5),
+ line('M24 24v20M24 38q9 0 10-7',G,4)+[[24,8],[32,14],[29,23],[19,23],[16,14]].map(p=>dot(p[0],p[1],6,'#f58ab0')).join('')+dot(24,16,5,Y),
+ line('M5 12v28M43 28v12M5 34h38',W,4)+fill('M8 24h35v9H8z',RD)+fill('M8 17h11q3 0 3 3v4H8z',Y),
+ fill('M6 7h36v32H6zM10 39h6v5h-6zM32 39h6v5h-6z',W)+`<circle cx="24" cy="23" r="9" fill="${Y}" stroke="${K}" stroke-width="3"/>`+line('M24 17v12M18 23h12',K,2.5),
+ fill('M11 8q0-4 4-4h18q4 0 4 4v26H11z',W)+fill('M15 10h18v10H15z',B)+dot(17,28,2.5,Y)+dot(31,28,2.5,Y)+line('M14 37l-6 8M34 37l6 8M13 41h22',Y,3)]};
+let IMG={};
+const pic=id=>{const c=id[0],i=+id.slice(1);
+  if(IMG[id])return`<img class="pic" src="${IMG[id]}" alt="">`;
+  const bg=c==='s'?(i===7?'#e4d5d9':COLORS[i]):c==='a'?Y:'#7c0a1d',dark=c==='s'&&[1,3,4,5,6].includes(i);
+  const art=c==='s'?`<path d="M24 5a9 9 0 0 1 6 16l5 15h2v7H11v-7h2l5-15a9 9 0 0 1 6-16z" fill="${dark?W:K}"/>`:ICON[c][i];
+  return`<svg class="pic" viewBox="-4 -4 56 56" aria-hidden="true"><path d="M-4-4h56v56H-4z" fill="${bg}"/>${art}</svg>`};
+// As imagens do usuário ficam só neste navegador (IndexedDB).
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('juiz-imagens',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const loadPics=async()=>{try{const t=(await db()).transaction('img').objectStore('img'),k=t.getAllKeys(),v=t.getAll();await new Promise((ok,no)=>{v.onsuccess=ok;v.onerror=no});k.result.forEach((x,i)=>{if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(v.result[i]))IMG[x]=v.result[i]})}catch{}};
+const savePic=async(id,data)=>{const t=(await db()).transaction('img','readwrite');data?t.objectStore('img').put(data,id):t.objectStore('img').delete(id);return new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=no})};
+async function setPic(id,file){
+  const url=URL.createObjectURL(file);
+  try{const m=new Image();m.src=url;await m.decode();
+    const q=Math.min(m.naturalWidth,m.naturalHeight),c=document.createElement('canvas');c.width=c.height=360;
+    c.getContext('2d').drawImage(m,(m.naturalWidth-q)/2,(m.naturalHeight-q)/2,q,q,0,0,360,360);
+    IMG[id]=c.toDataURL('image/jpeg',.82);
+    try{await savePic(id,IMG[id])}catch{msg='A imagem aparece agora, mas este navegador não conseguiu guardá-la.'}
+  }catch{msg='Não consegui abrir esta imagem. Tente um arquivo JPG ou PNG.'}
+  URL.revokeObjectURL(url);draw(!!msg);msg='';
+}
+const chip=(id,on,a)=>`<button class="chip" data-a="${a}" data-v="${id}" aria-pressed="${!!on}">${pic(id)}${nm(id)}</button>`;
+const groups=(test,a)=>CATS.map(c=>`<section class="panel"><h2>${c[2]}</h2><div class="chips">${ids(c[0]).map(id=>chip(id,test(id),a)).join('')}</div></section>`).join('');
+const btn=(a,t,c='',d='')=>`<button data-a="${a}" class="${c}" ${d}>${t}</button>`;
+const acts=(...b)=>`<div class="acts">${b.join('')}</div>`;
+const envelope=`<svg class="env" viewBox="0 0 300 200" aria-hidden="true">
+<g stroke="#1d0d12" stroke-width="3"><rect x="52" y="22" width="72" height="104" rx="8" fill="#fff" transform="rotate(-11 88 74)"/><rect x="176" y="22" width="72" height="104" rx="8" fill="#fff" transform="rotate(11 212 74)"/><rect x="112" y="8" width="76" height="110" rx="8" fill="#ffd23f"/></g>
+<text x="150" y="62" text-anchor="middle" font-family="Passion One,Impact,sans-serif" font-size="54" fill="#1d0d12">?</text>
+<path d="M24 78h252v112H24z" fill="#1d0d12"/><path d="M24 78l126 74L276 78v112H24z" fill="#341720"/><path d="M24 190l100-54 26 16 26-16 100 54z" fill="#4a2430"/>
+<circle cx="150" cy="150" r="19" fill="#d3202f"/><circle cx="147" cy="147" r="13" fill="#ec4454"/></svg>`;
+const seats=()=>`<div class="seat">${S.players.map((_,i)=>`<span class="${i===S.turn?'on':''} ${S.out[i]?'out':''}">${P(i)}</span>`).join('')}</div>`;
+const trio=c=>c.map(nm).join(', ');
+const log=()=>S.log.length&&(S.cfg.log==='on'||S.view==='over')?`<section class="panel"><h2>Palpites da partida</h2><ol class="log">${S.log.map((g,i)=>`<li><b>${i+1}. ${P(g.by)}:</b> ${trio(g.c)}.<br>${g.no.length?'Não '+(g.no.length>1?'têm':'tem')+': '+g.no.map(P).join(', ')+'. ':''}${g.yes===null?'<b>Ninguém tinha.</b>':g.shown?`<b>${P(g.yes)} mostrou uma carta.</b>`:`<b>${has(g).length>1?'Têm':'Tem'}: ${has(g).map(P).join(', ')}.</b>`}</li>`).reverse().join('')}</ol></section>`:'';
+
+const V={
+setup:()=>`<h1>Juiz Detetive</h1><h2>O árbitro dos jogos de detetive</h2>${envelope}
+<p>Separem as três cartas do envelope e distribuam as outras 24. Depois, cadastrem os jogadores.</p>
+<section class="panel"><h2>Quem vai jogar?</h2><p>Na ordem da mesa, sempre seguindo pela esquerda.</p>
+${S.players.map((n,i)=>`<div class="pl"><b>${i+1}</b><input id="p${i}" data-p="${i}" value="${esc(n)}" maxlength="16" placeholder="Nome" aria-label="Nome do jogador ${i+1}" autocomplete="off">${btn('up','↑','',`data-v="${i}" aria-label="Subir jogador ${i+1}" ${i?'':'disabled'}`)}${btn('down','↓','',`data-v="${i}" aria-label="Descer jogador ${i+1}" ${i<S.players.length-1?'':'disabled'}`)}${btn('del','×','',`data-v="${i}" aria-label="Remover jogador ${i+1}" ${S.players.length>3?'':'disabled'}`)}</div>`).join('')}
+${S.players.length<8?btn('add','Adicionar jogador','ghost'):''}<p>Cada jogador recebe ${qty()}.</p></section>
+<section class="panel"><h2>Regras da partida</h2>${rules()}</section>
+<section class="panel"><details data-d="openNames" ${S.openNames?'open':''}><summary>Nomes e imagens das cartas</summary><p>Troque pelos nomes das cartas do seu jogo. Eles ficam só neste aparelho.</p><p>Toque no desenho para usar uma imagem sua. Ela fica só neste aparelho.</p>
+${CATS.map(c=>`<h2 style="margin:14px 0 8px">${c[2]}</h2><div class="names">${S.names[c[0]].map((n,i)=>`<div class="edit"><label>${pic(c[0]+i)}<input type="file" accept="image/*" data-f="${c[0]}${i}" aria-label="Escolher imagem para ${esc(n)}"></label><input id="${c[0]}${i}" data-n="${c[0]}${i}" value="${esc(n)}" maxlength="28" aria-label="${c[1]} ${i+1}">${IMG[c[0]+i]?btn('nopic','×','',`data-v="${c[0]}${i}" aria-label="Voltar ao desenho de ${esc(n)}"`):''}</div>`).join('')}</div>`).join('')}</details></section>
+${acts(btn('begin','Cadastrar as cartas','go'))}`,
+gate:()=>`<h1>Passe o celular para ${P(S.gate.p)}</h1>${envelope}<p>${{hand:'A próxima tela mostra cartas secretas. Os outros não podem olhar.',choose:'Você tem carta deste palpite. Escolha em segredo qual vai mostrar.',reveal:'Só você pode ver a carta que vai aparecer.'}[S.gate.next]}</p>${acts(btn('open',`Sou ${P(S.gate.p)}, abrir`,'go'))}`,
+hand:()=>{const h=S.hands[S.gate.p];const[a,b]=limits();return`<h1>${P(S.gate.p)}, marque suas cartas</h1><p>Você deve ter ${qty()}.</p>${groups(id=>h.includes(id),'tog')}<div class="bar acts">${btn('check',`Conferir (${h.length} marcada${h.length===1?'':'s'})`,'go',h.length<a||h.length>b?'disabled':'')}</div>`},
+confirm:()=>`<h1>Confira com as cartas na mão</h1><p>Compare uma por uma. Um erro aqui muda as respostas do jogo.</p>${CATS.map(c=>{const h=S.hands[S.gate.p].filter(x=>x[0]===c[0]).sort();return h.length?`<section class="panel"><h2>${c[2]}</h2><ul>${h.map(x=>`<li>${nm(x)}</li>`).join('')}</ul></section>`:''}).join('')}${acts(btn('handok','Está certo, esconder','go'),btn('back2hand','Corrigir','ghost'))}`,
+bad:()=>`<h1>As cartas não fecham</h1><p>Alguém marcou uma carta errada, repetida ou esqueceu alguma. Para manter o segredo, o app não diz qual. Todos precisam conferir de novo; as marcações foram mantidas.</p><section class="panel"><h2>Cartas marcadas</h2><ul>${S.players.map((_,i)=>`<li>${P(i)}: ${S.hands[i].length}</li>`).join('')}</ul><p>O total precisa ser ${TOTAL}. Agora são ${S.hands.flat().length}.</p></section>${acts(btn('recheck','Conferir de novo','go'))}`,
+fixed:()=>`<h1>Cadastro corrigido</h1>${S.diff.length?`<p>Estas respostas anteriores mudaram. Corrijam as anotações:</p><section class="panel"><ul class="log">${S.diff.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></section>`:'<p>Nenhuma resposta anterior mudou.</p>'}${acts(btn('home','Continuar a partida','go'))}`,
+turn:()=>`${seats()}<h1>Vez de ${P(S.turn)}</h1><p>${S.guessed?'Palpite feito. Você pode acusar agora ou encerrar a vez.':'Jogue o dado e mova o peão. Se entrou em um local, dê seu palpite.'}</p>
+<div class="acts" style="margin:0">${S.guessed?btn('end','Encerrar a vez','go'):btn('guess','Dar palpite','go')+btn('end','Passar sem palpite')}${btn('accuse','Fazer acusação final','ghost')}${S.prev?btn('undo',`Voltar para a vez de ${P(S.prev.turn)}`,'ghost'):''}</div>
+${log()}<section class="panel"><details data-d="openOpts" ${S.openOpts?'open':''}><summary>Regras e opções da partida</summary>${rules(true)}<div class="acts" style="margin-top:16px">${btn('redo',sure==='redo'?'Toque de novo para refazer':'Refazer o cadastro das cartas','ghost')}${btn('new',sure==='new'?'Toque de novo para apagar esta partida':'Começar nova partida','ghost')}</div></details></section>`,
+guess:()=>`<h1>Palpite de ${P(S.turn)}</h1><p>Fale em voz alta e marque um de cada.</p>${groups(id=>S.pick[id[0]]===id,'pick')}<div class="bar acts">${btn('ask','Perguntar à mesa','go',picked().length<3?'disabled':'')}${btn('home','Voltar')}</div>`,
+answer:()=>{const r=answer(S.turn,picked(),everyone()),y=has(r),n=S.players.length,rows=[];
+for(let k=1;k<n;k++){const p=(S.turn+k)%n;if(y.includes(p)||r.no.includes(p))rows.push(p)}
+return`<h1>${!y.length?'Ninguém tem':y.length>1?y.length+' jogadores têm':P(y[0])+' tem'}</h1><p>${P(S.turn)} perguntou por ${trio(picked())}.</p><section class="panel"><ul class="ans">${rows.map((p,i)=>`<li class="${y.includes(p)?'yes':''}" style="animation-delay:${i*.35}s"><span>${P(p)}</span><b>${y.includes(p)?'tem':'não tem'}</b></li>`).join('')}</ul></section>${acts(!y.length||S.cfg.card==='say'?btn('nobody','Continuar','go'):btn('tochoose',`Passar o celular para ${P(r.yes)}`,'go'))}`},
+choose:()=>{const h=S.hands[S.gate.p].filter(c=>picked().includes(c));return`<h1>Qual carta mostrar?</h1><p>${P(S.turn)} perguntou por ${trio(picked())}. Toque em uma carta sua. Só ${P(S.turn)} vai ver.</p><section class="panel"><div class="chips">${h.map(id=>chip(id,S.show===id,'show')).join('')}</div></section>${acts(btn('send','Mostrar esta carta','go',S.show?'':'disabled'),btn('redo',sure==='redo'?'Toque de novo: todos vão reconferir':'Não tenho essa carta, o cadastro está errado','ghost'))}`},
+reveal:()=>`<h1>${P(answer(S.turn,picked()).yes)} mostrou</h1><div class="card"><span>${CATS.find(c=>c[0]===S.show[0])[1]}</span>${pic(S.show)}<strong>${nm(S.show)}</strong><span>Não está no envelope</span></div><p>Anote no seu bloco antes de esconder.</p>${acts(btn('hide','Já anotei, esconder','go'))}`,
+accuse:()=>`<h1>Acusação de ${P(S.turn)}</h1><p>${S.cfg.miss==='out'?'Só vale uma por partida. Se errar, você sai da disputa e continua apenas respondendo palpites.':'Se errar, você perde a vez, mas pode acusar de novo depois.'}</p>${groups(id=>S.pick[id[0]]===id,'pick')}<div class="bar acts">${btn('judge',sure==='judge'?'Toque de novo para confirmar':'Acusar','go',picked().length<3?'disabled':'')}${btn('home','Voltar')}</div>`,
+envelope:()=>`<h1>${P(S.turn)}, abra o envelope</h1>${envelope}<p>Olhe em segredo e compare com a acusação: ${trio(picked())}. As três precisam bater.</p>${acts(btn('right',sure==='right'?SURE.right:'Acertei as três'),btn('missed',sure==='missed'?SURE.missed:'Errei','ghost'))}`,
+wrong:()=>`<h1>${P(S.turn)} errou</h1><p>A acusação foi ${trio(picked())}. A solução continua em segredo.</p><p>${S.cfg.miss==='out'?P(S.turn)+' está fora da disputa, mas continua respondendo aos palpites.':P(S.turn)+' perde a vez, mas continua na disputa.'}</p>${acts(btn('end','Continuar a partida','go'))}`,
+over:()=>`<h1>${S.winner===null?'Ninguém acertou':P(S.winner)+' resolveu o caso!'}</h1>${envelope}<section class="panel"><h2>No envelope estavam</h2><ul>${solution().map(id=>`<li>${CATS.find(c=>c[0]===id[0])[1]}: <b>${nm(id)}</b></li>`).join('')}</ul></section>${log()}${acts(btn('again','Nova partida, mesmos jogadores','go'))}`
+};
+function draw(top=true){
+  document.body.className=SECRET.includes(S.view)?'secret':'';
+  const y=scrollY;app.innerHTML=(msg?`<p class="msg" role="alert">${esc(msg)}</p>`:'')+V[S.view]();
+  scrollTo(0,top?0:y);save();
+}
+const restart=()=>{const n=fresh();n.players=S.players;n.names=S.names;n.cfg=S.cfg;S=n};
+const swap=(i,j)=>{[S.players[i],S.players[j]]=[S.players[j],S.players[i]]};
+function record(shown){const c=picked(),every=everyone(),r=answer(S.turn,c,every);S.log.push({by:S.turn,c,...r,shown,every});S.guessed=true;S.prev=null;S.show=null;S.pick={};S.view='turn'}
+function registered(){
+  if(!valid()){S.view='bad';return}
+  if(!S.mid){S.turn=S.cfg.start==='rand'?Math.floor(Math.random()*S.players.length):0;S.view='turn';return}
+  S.diff=[];
+  S.log.forEach((g,i)=>{const r=answer(g.by,g.c,g.every),a=has(g),b=has(r),t=`Palpite ${i+1}, de ${S.players[g.by]}: `;
+    if(a.join()!==b.join())S.diff.push(t+`o certo é ${b.length?(b.length>1?'têm ':'tem ')+who(b):'ninguém tem'}. Antes constava ${a.length?who(a):'ninguém'}.${g.shown?' Desconsidere a carta mostrada.':''}`);
+    else if(g.shown&&!S.hands[g.yes].includes(g.shown))S.diff.push(t+`a carta mostrada por ${S.players[g.yes]} estava errada. ${S.players[g.yes]} deve mostrar outra em segredo.`);
+    Object.assign(g,r)});
+  S.mid=false;S.view='fixed';
+}
+const SURE={redo:'Toque de novo: todos vão reconferir',new:'Toque de novo para apagar esta partida',judge:'Toque de novo para confirmar',right:'Toque de novo: acertei',missed:'Toque de novo: errei'};
+const win=()=>{S.winner=S.turn;S.view='over'};
+const miss=()=>{S.prev=null;if(S.cfg.miss==='out')S.out[S.turn]=true;
+  if(S.out.every(Boolean)){S.winner=null;S.view='over'}else S.view='wrong'};
+const A={
+nopic(v){delete IMG[v];savePic(v).catch(()=>{});return 1},
+cfg(v){const[k,x]=v.split('.');S.cfg[k]=x;return 1},
+right(){if(sure!=='right'){sure='right';return 2}win()},
+missed(){if(sure!=='missed'){sure='missed';return 2}miss()},
+add(){S.players.push('')},del(v){S.players.splice(+v,1)},up(v){swap(+v,+v-1)},down(v){swap(+v,+v+1)},
+begin(){
+  S.players=S.players.map(x=>x.trim());
+  const low=S.players.map(x=>x.toLowerCase());
+  if(low.some(x=>!x)){msg='Preencha o nome de todos os jogadores.';return}
+  if(new Set(low).size<low.length){msg='Há dois jogadores com o mesmo nome. Diferencie os dois.';return}
+  const cn=all().map(id=>S.names[id[0]][+id.slice(1)].trim().toLowerCase());
+  if(cn.some(x=>!x)||new Set(cn).size<cn.length){msg='Há carta sem nome ou com nome repetido.';return}
+  S.hands=S.players.map(()=>[]);S.out=S.players.map(()=>false);gate(0,'hand')},
+open(){S.view=S.gate.next},
+tog(v){const h=S.hands[S.gate.p],i=h.indexOf(v);i<0?h.push(v):h.splice(i,1);return 1},
+check(){S.view='confirm'},back2hand(){S.view='hand'},
+handok(){const p=S.gate.p+1;p<S.players.length?gate(p,'hand'):registered()},
+recheck(){gate(0,'hand')},
+redo(){if(sure!=='redo'){sure='redo';return 2}S.mid=true;S.show=null;S.pick={};gate(0,'hand')},
+new(){if(sure!=='new'){sure='new';return 2}restart()},
+again(){restart()},
+home(){S.pick={};S.view='turn'},
+guess(){S.pick={};S.view='guess'},accuse(){S.pick={};S.view='accuse'},
+pick(v){S.pick[v[0]]=v;return 1},
+ask(){S.view='answer'},nobody(){record(null)},
+tochoose(){S.show=null;gate(answer(S.turn,picked()).yes,'choose')},
+show(v){S.show=v;return 1},send(){gate(S.turn,'reveal')},hide(){record(S.show)},
+end(){const prev={turn:S.turn,guessed:S.guessed},was=S.view;next();S.prev=was==='turn'?prev:null},
+undo(){S.turn=S.prev.turn;S.guessed=S.prev.guessed;S.prev=null},
+judge(){
+  if(sure!=='judge'){sure='judge';return 2}
+  if(S.cfg.judge==='env'){S.view='envelope';return}
+  const sol=solution();picked().every(c=>sol.includes(c))?win():miss()}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  msg='';const r=A[b.dataset.a](b.dataset.v);if(r!==2)sure='';
+  if(r===2){for(const k in SURE)if(k!==sure&&app.querySelector(`[data-a="${k}"]`)?.textContent===SURE[k]){draw(false);return}b.textContent=SURE[sure];return}
+  draw(!r&&!['add','del','up','down'].includes(b.dataset.a)||!!msg);
+  if(r===1)app.querySelector(`[data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});
+});
+app.addEventListener('input',e=>{const d=e.target.dataset;
+  if(d.p)S.players[+d.p]=e.target.value;
+  if(d.n)S.names[d.n[0]][+d.n.slice(1)]=e.target.value;save()});
+app.addEventListener('change',e=>{const d=e.target.dataset;if(d.f&&e.target.files[0])setPic(d.f,e.target.files[0])});
+app.addEventListener('toggle',e=>{const k=e.target.dataset.d;if(k)S[k]=e.target.open},true);
+// Uma tela secreta nunca reaparece sozinha: volta para "passe o celular".
+const cover=()=>{if(SECRET.includes(S.view)){S.gate.next=S.view==='confirm'?'hand':S.view;S.view='gate'}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SECRET.includes(S.view)){cover();draw()}});
+const start=d=>{let s=d;if(!s?.view)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(s?.view&&V[s.view])S={...s,cfg:{...CFG,...s.cfg}};cover();draw();loadPics().then(()=>{if(Object.keys(IMG).length)draw(false)})};
+start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
